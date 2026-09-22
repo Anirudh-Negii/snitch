@@ -133,3 +133,26 @@ export async function refresh(req, res) {
     });
   }
 }
+
+export async function getMe(req, res) {
+  const { userId, role } = req.user;
+  const user = await userModel.findById(userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
+
+  return res.status(200).json({
+    message: "User fetched successfully",
+    data: {
+      user: {
+        id: user._id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    },
+  });
+}
