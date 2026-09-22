@@ -21,6 +21,24 @@ export const createProductValidator = [
     .isIn(["USD", "INR"]).withMessage("Currency must be either USD or INR").bail(),
   body("sizes")
     .exists().withMessage("Sizes are required").bail()
-    .isArray({ min: 1 }).withMessage("Sizes must be an array with at least one size").bail()
-    .isIn(["XS", "S", "M", "L", "XL", "XXL"]).withMessage("Sizes must be one of the following: XS, S, M, L, XL, XXL").bail()
+    .isArray({ min: 1 }).withMessage("Sizes must be an array with at least one size").bail(),
+  body("sizes.*.size")
+    .exists().withMessage("Size must be present in every entry in sizes array").bail()
+    .trim()
+    .isIn(["XS", "S", "M", "L", "XL", "XXL"]).withMessage("Sizes must be one of the following: XS, S, M, L, XL, XXL").bail(),
+  body("sizes.*.stock")
+    .exists().withMessage("Stock must be present in every entry in sizes array").bail()
+    .isInt({ min: 0 }).withMessage("Stock must be a non-negative integer").bail(),
+
+  (req, res, next) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: "Invalid Request",
+        errors: errors.array()
+      });
+    }
+    next();
+  }
 ];
