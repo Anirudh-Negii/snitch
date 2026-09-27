@@ -19,7 +19,22 @@ export async function createProduct(req, res) {
 
   console.log("File URLs:", fileUrls);
 
+  const product = await productModel.create({
+    title: req.body.title,
+    description: req.body.description,
+    price: {
+      amount: req.body.price.amount,
+      currency: req.body.price.currency,
+    },
+    sizes: req.body.sizes,
+    images: fileUrls,
+    seller: req.user.userId,
+  });
+
   res.status(201).json({
     message: "Product created successfully",
+    data: {
+      product,
+    },
   });
 }

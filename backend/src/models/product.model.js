@@ -13,7 +13,7 @@ const productSchema = new mongoose.Schema({
     minlength: 20,
     maxlength: 500,
   },
-  image: {
+  images: {
     type: [{ type: String }],
     validate: {
       validator: (images) => images.length <= 5,
