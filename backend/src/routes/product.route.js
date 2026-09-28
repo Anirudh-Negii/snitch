@@ -1,10 +1,7 @@
 import { Router } from "express";
-import { createProductValidator } from "../validators/product.validator.js";
-import { authenticate } from "../middlewares/auth.middleware.js";
-import {
-  createProduct,
-  listAllProducts,
-} from "../controller/product.controller.js";
+import { createProductValidator, unlistProductValidator } from "../validators/product.validator.js";
+import { authenticate, authenticateSeller } from "../middlewares/auth.middleware.js";
+import { createProduct, listAllProducts, unlistProduct } from "../controller/product.controller.js";
 import multer from "multer";
 
 const upload = multer({
@@ -22,14 +19,7 @@ router.post(
   // Check if the user is authenticated
   authenticate,
   // Check if the user is a seller
-  (req, res, next) => {
-    if (req.user.role !== "seller") {
-      return res
-        .status(403)
-        .json({ message: "User is not authorized to create products" });
-    }
-    next();
-  },
+  authenticateSeller,
   // Required for reading the data if formdata is used
   upload.array("images"),
   // Parse the complex data types from the request body into json
@@ -43,5 +33,13 @@ router.post(
 );
 
 router.get("/", authenticate, listAllProducts);
+
+router.patch(
+  "/unlist/:id",
+  authenticate,
+  authenticateSeller,
+  unlistProductValidator,
+  unlistProduct,
+);
 
 export default router;
