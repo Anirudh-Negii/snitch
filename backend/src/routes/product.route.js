@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { createProductValidator, unlistProductValidator, listProductValidator } from "../validators/product.validator.js";
 import { authenticate, authenticateSeller } from "../middlewares/auth.middleware.js";
-import { createProduct, listAllProducts, unlistProduct, listProduct } from "../controller/product.controller.js";
+import { createProduct, listAllProducts, unlistProduct, listProduct, listAllProductsToSeller } from "../controller/product.controller.js";
 import multer from "multer";
 
 const upload = multer({
@@ -32,7 +32,11 @@ router.post(
   createProduct,
 );
 
+// List all products (only published products) to user
 router.get("/", authenticate, listAllProducts);
+
+// List all products (including unpublished products) to seller
+router.get("/", authenticate, authenticateSeller, listAllProductsToSeller);
 
 router.patch(
   "/unlist/:id",

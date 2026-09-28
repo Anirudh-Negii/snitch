@@ -50,6 +50,17 @@ export async function listAllProducts(req, res) {
   });
 }
 
+export async function listAllProductsToSeller(req, res) {
+  const products = await productModel.find({});
+
+  return res.status(200).json({
+    message: "Products data fetched successfully",
+    data: {
+      products,
+    },
+  });
+}
+
 export async function unlistProduct(req, res) {
   const { id } = req.params;
   const product = await productModel.findById(id);
