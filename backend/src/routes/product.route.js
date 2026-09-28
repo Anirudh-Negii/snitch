@@ -1,8 +1,42 @@
 import { Router } from "express";
 import { createProductValidator } from "../validators/product.validator.js";
+import { authenticate } from "../middlewares/auth.middleware.js";
+import { createProduct } from "../controller/product.controller.js";
+import multer from "multer";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    files: 5, // Limit the number of files to 5
+    fileSize: 5 * 1024 * 1024, // Limit the file size to 5MB
+  },
+});
 
 const router = Router();
 
-router.post("/products", createProductValidator)
+router.post(
+  "/",
+  // Check if the user is authenticated
+  authenticate,
+  // Check if the user is a seller
+  (req, res, next) => {
+    if (req.user.role !== "seller") {
+      return res
+        .status(403)
+        .json({ message: "User is not authorized to create products" });
+    }
+    next();
+  },
+  // Required for reading the data if formdata is used
+  upload.array("images"),
+  // Parse the complex data types from the request body into json
+  (req, res, next) => {
+    req.body?.price && (req.body.price = JSON.parse(req.body.price));
+    req.body?.sizes && (req.body.sizes = JSON.parse(req.body.sizes));
+    next();
+  },
+  createProductValidator,
+  createProduct,
+);
 
 export default router;
