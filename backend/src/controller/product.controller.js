@@ -40,7 +40,7 @@ export async function createProduct(req, res) {
 }
 
 export async function listAllProducts(req, res) {
-  const products = await productModel.find();
+  const products = await productModel.find({ published: true });
 
   res.status(200).json({
     message: "Products data fetched successfully",
@@ -65,5 +65,24 @@ export async function unlistProduct(req, res) {
 
   res.status(200).json({
     message: "Product unpublished successfully",
+  });
+}
+
+export async function listProduct(req, res) {
+  const { id } = req.params;
+  const product = await productModel.findById(id);
+
+  if (!product) {
+    return res.status(404).json({
+      message: "Product not found",
+    });
+  }
+
+
+  // Product published
+  await productModel.findByIdAndUpdate(id, { published: true });
+
+  res.status(200).json({
+    message: "Product published successfully",
   });
 }

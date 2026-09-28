@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { createProductValidator, unlistProductValidator } from "../validators/product.validator.js";
+import { createProductValidator, unlistProductValidator, listProductValidator } from "../validators/product.validator.js";
 import { authenticate, authenticateSeller } from "../middlewares/auth.middleware.js";
-import { createProduct, listAllProducts, unlistProduct } from "../controller/product.controller.js";
+import { createProduct, listAllProducts, unlistProduct, listProduct } from "../controller/product.controller.js";
 import multer from "multer";
 
 const upload = multer({
@@ -40,6 +40,14 @@ router.patch(
   authenticateSeller,
   unlistProductValidator,
   unlistProduct,
+);
+
+router.patch(
+  "/unlist/:id",
+  authenticate,
+  authenticateSeller,
+  listProductValidator,
+  listProduct,
 );
 
 export default router;
